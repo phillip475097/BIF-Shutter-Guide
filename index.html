@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>BIF Shutter Guide</title>
+
+<!-- PWA / iOS home screen -->
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="BIF Shutter">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" type="image/png" href="icon.png">
+<meta name="theme-color" content="#0c1a0d">
+
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: Georgia, 'Times New Roman', serif;
+    background: #0b180c;
+    color: #d4c9a8;
+    min-height: 100vh;
+    min-height: 100dvh;
+  }
+
+  #app {
+    max-width: 480px;
+    margin: 0 auto;
+    min-height: 100vh;
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* ── Header ── */
+  #header {
+    background: linear-gradient(180deg, #182a19 0%, #0c1a0d 100%);
+    border-bottom: 1px solid #223a18;
+    padding: 14px 12px 10px;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+
+  #header h1 {
+    font-size: 15px;
+    color: #b0c858;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 3px;
+  }
+
+  #header p {
+    font-size: 10px;
+    color: #507040;
+    font-style: italic;
+    margin-bottom: 8px;
+  }
+
+  #tc-row { display: flex; align-items: center; gap: 8px; }
+
+  #tc-btn {
+    background: #142010;
+    border: 1px solid #223a18;
+    border-radius: 12px;
+    padding: 3px 11px;
+    color: #507040;
+    font-size: 10px;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all .15s;
+  }
+  #tc-btn.on { background: #2e5010; border-color: #60a020; color: #a0d040; }
+  #tc-note { font-size: 9px; color: #b89030; font-style: italic; display: none; }
+  #tc-note.show { display: inline; }
+
+  /* ── Tips bar ── */
+  #tips {
+    background: #0e1c0f;
+    border-bottom: 1px solid #192e12;
+    padding: 5px 12px;
+    font-size: 10px;
+    color: #507040;
+    line-height: 1.7;
+  }
+
+  /* ── Main scroll area ── */
+  #main { padding: 10px 10px; flex: 1; overflow-y: auto; }
+
+  /* ── Search ── */
+  #search {
+    width: 100%;
+    background: #101e11;
+    border: 1px solid #223a18;
+    border-radius: 6px;
+    padding: 7px 10px;
+    color: #d4c9a8;
+    font-size: 13px;
+    font-family: inherit;
+    outline: none;
+    margin-bottom: 8px;
+  }
+  #search::placeholder { color: #3a5028; }
+
+  /* ── Pills ── */
+  #pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-bottom: 8px;
+  }
+
+  .pill {
+    background: #101e11;
+    border: 1px solid #1c3014;
+    border-radius: 11px;
+    padding: 3px 9px;
+    color: #507040;
+    font-size: 10px;
+    cursor: pointer;
+    font-family: inherit;
+    white-space: nowrap;
+    transition: all .12s;
+  }
+  .pill.active { background: #284814; border-color: #60a020; color: #a0d040; }
+
+  /* ── Rules of thumb ── */
+  #rules {
+    background: #0b180c;
+    border: 1px solid #182e12;
+    border-radius: 6px;
+    padding: 8px 10px;
+    margin-bottom: 9px;
+  }
+  #rules h3 { font-size: 10px; color: #4a6030; margin-bottom: 4px; }
+  .rule-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 6px;
+    margin-bottom: 2px;
+  }
+  .rule-bird  { font-size: 9px; color: #6a7e50; }
+  .rule-speed { font-size: 9px; color: #8a7a48; white-space: nowrap; }
+
+  /* ── Legend ── */
+  #legend {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 3px;
+    margin-bottom: 9px;
+  }
+  .leg-item {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    border-radius: 4px;
+    padding: 3px 6px;
+  }
+  .leg-dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+  .leg-label { font-size: 9px; }
+
+  /* ── Detail panel ── */
+  #detail {
+    border-radius: 8px;
+    padding: 10px;
+    margin-bottom: 9px;
+    display: none;
+  }
+  #detail.show { display: block; }
+  #detail-header { display: flex; justify-content: space-between; align-items: flex-start; }
+  #detail-name { font-size: 14px; color: #b0c858; font-weight: bold; }
+  #detail-meta { font-size: 9px; color: #507040; margin-bottom: 7px; }
+  #detail-close {
+    background: none; border: none; color: #507040;
+    cursor: pointer; font-size: 14px; padding: 0; line-height: 1;
+  }
+  #detail-speeds {
+    display: grid;
+    grid-template-columns: repeat(3,1fr);
+    gap: 4px;
+    margin-bottom: 8px;
+  }
+  .speed-box {
+    border-radius: 5px;
+    padding: 6px 3px;
+    text-align: center;
+  }
+  .speed-box.hi { border: 1px solid transparent; }
+  .speed-label { font-size: 8px; margin-bottom: 2px; text-transform: uppercase; letter-spacing: .3px; }
+  .speed-val { font-size: 14px; font-weight: bold; }
+  #detail-notes { font-size: 10px; color: #9a8a68; font-style: italic; line-height: 1.5; }
+  #detail-tc { font-size: 9px; color: #b08828; margin-top: 5px; display: none; }
+  #detail-tc.show { display: block; }
+
+  /* ── Bird list ── */
+  #bird-list { display: flex; flex-direction: column; gap: 4px; }
+
+  .bird-row {
+    background: #0d180e;
+    border: 1px solid #182e12;
+    border-radius: 6px;
+    padding: 6px 8px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    transition: background .1s, border-color .1s;
+  }
+  .bird-row.selected { background: #131f13; }
+
+  .bird-left { display: flex; align-items: center; gap: 7px; min-width: 0; }
+  .bird-dot  { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+  .bird-name { font-size: 12px; color: #cec4a2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .bird-sub  { font-size: 9px; color: #3a4e28; }
+
+  .bird-speed {
+    font-size: 12px;
+    font-weight: bold;
+    padding: 2px 7px;
+    border-radius: 4px;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  #no-results { text-align: center; color: #3e5028; padding: 28px; font-style: italic; font-size: 12px; }
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- Header -->
+  <div id="header">
+    <h1>🦅 BIF Shutter Guide · UK Birds</h1>
+    <p>OM System OM-1 II · C-AF Bird Detect · 40-150 Pro &amp; 150-600 · 1.4× TC</p>
+    <div id="tc-row">
+      <button id="tc-btn" onclick="toggleTC()">1.4× TC OFF</button>
+      <span id="tc-note">Raise ISO ~1 full stop</span>
+    </div>
+  </div>
+
+  <!-- Tips -->
+  <div id="tips">
+    ⚡ Prioritise shutter speed — OM-1 II handles ISO 3200–6400 well &nbsp;·&nbsp; 🎯 Pro Capture for take-offs
+  </div>
+
+  <!-- Main -->
+  <div id="main">
+
+    <input id="search" type="search" placeholder="🔍 Search any species…" oninput="onSearch(this.value)">
+
+    <div id="pills"></div>
+
+    <!-- Rules of thumb -->
+    <div id="rules">
+      <h3>📋 Quick Rules of Thumb</h3>
+      <div class="rule-row"><span class="rule-bird">Huge soaring (eagles, swans)</span><span class="rule-speed">1/800–1000 glide · 1/1250 flap</span></div>
+      <div class="rule-row"><span class="rule-bird">Large (geese, herons, kites)</span><span class="rule-speed">1/1000–1/1600</span></div>
+      <div class="rule-row"><span class="rule-bird">Medium (ducks, waders, gulls)</span><span class="rule-speed">1/1600–1/2000</span></div>
+      <div class="rule-row"><span class="rule-bird">Small fast (puffin, terns, tits)</span><span class="rule-speed">1/2000–1/2500</span></div>
+      <div class="rule-row"><span class="rule-bird">Tiny / extreme (swift, wren, snipe)</span><span class="rule-speed">1/3200+</span></div>
+    </div>
+
+    <!-- Legend -->
+    <div id="legend">
+      <div class="leg-item" style="background:#1a3a0c"><div class="leg-dot" style="background:#80cc3a"></div><span class="leg-label" style="color:#80cc3a">≤1/1000 Achievable</span></div>
+      <div class="leg-item" style="background:#3a2e0a"><div class="leg-dot" style="background:#d4a020"></div><span class="leg-label" style="color:#d4a020">1/1250–1600 Moderate</span></div>
+      <div class="leg-item" style="background:#3a1a08"><div class="leg-dot" style="background:#d46020"></div><span class="leg-label" style="color:#d46020">1/2000–2500 Demanding</span></div>
+      <div class="leg-item" style="background:#38101a"><div class="leg-dot" style="background:#d42848"></div><span class="leg-label" style="color:#d42848">1/3200+ Challenging</span></div>
+    </div>
+
+    <!-- Detail panel -->
+    <div id="detail"></div>
+
+    <!-- Bird list -->
+    <div id="bird-list"></div>
+    <div id="no-results" style="display:none">No species found</div>
+
+  </div>
+</div>
+
+<script>
+const BIRDS = [
+  // Owls
+  {name:"Barn Owl",cat:"Owls",min:"1/1250",soar:"1/1000",flap:"1/1600",wb:"Slow",sz:"Medium",notes:"Buoyant, moth-like flight. Dawn/dusk hunting gives golden light. 1/1250s freezes a glide beautifully."},
+  {name:"Short-eared Owl",cat:"Owls",min:"1/1250",soar:"1/1000",flap:"1/1600",wb:"Slow",sz:"Medium",notes:"Best daylight owl for photography. Quartering over rough grassland; catch wingbeats at 1/1600s."},
+  {name:"Tawny Owl",cat:"Owls",min:"1/1600",soar:"1/1250",flap:"1/2000",wb:"Moderate",sz:"Medium",notes:"Mainly nocturnal. Best caught at dusk leaving roost. Silent but quicker wingbeat than expected."},
+  {name:"Little Owl",cat:"Owls",min:"1/2000",soar:"1/1600",flap:"1/2000",wb:"Fast",sz:"Small",notes:"Fast undulating flight, bounding like a woodpecker. Often perches openly on posts and walls."},
+  {name:"Long-eared Owl",cat:"Owls",min:"1/1250",soar:"1/1000",flap:"1/1600",wb:"Slow",sz:"Medium",notes:"Secretive; hunts at dusk over open ground. Similar buoyant flight to Short-eared Owl."},
+  // Raptors
+  {name:"Common Buzzard",cat:"Raptors",min:"1/1000",soar:"1/800",flap:"1/1600",wb:"Slow",sz:"Large",notes:"Frequently soars on thermals. Active flapping needs 1/1600s+."},
+  {name:"Goshawk",cat:"Raptors",min:"1/2000",soar:"1/1600",flap:"1/2500",wb:"Fast",sz:"Large",notes:"Powerful and secretive. Displaying birds soar over woodland in early spring."},
+  {name:"Golden Eagle",cat:"Raptors",min:"1/1250",soar:"1/1000",flap:"1/1600",wb:"Slow",sz:"Huge",notes:"Powerful but unhurried. Static soaring wings allow lower speeds."},
+  {name:"Hen Harrier",cat:"Raptors",min:"1/1250",soar:"1/1000",flap:"1/1600",wb:"Slow",sz:"Medium",notes:"Quartering low over moorland. Sky-dancing display in spring."},
+  {name:"Hobby",cat:"Raptors",min:"1/3200",soar:"1/2000",flap:"1/3200",wb:"Very Fast",sz:"Small",notes:"Scythe-like wings, chases swifts and dragonflies. Very demanding subject."},
+  {name:"Kestrel",cat:"Raptors",min:"1/2000",soar:"1/1000",flap:"1/2000",wb:"Med–Fast",sz:"Small",notes:"Hovering: 1/1000s can work well. Active flight needs 1/2000s."},
+  {name:"Marsh Harrier",cat:"Raptors",min:"1/1250",soar:"1/1000",flap:"1/1600",wb:"Slow",sz:"Large",notes:"Lazy, buoyant flight. Low hunting passes over reedbeds."},
+  {name:"Merlin",cat:"Raptors",min:"1/3200",soar:"1/2000",flap:"1/3200",wb:"Very Fast",sz:"Tiny",notes:"UK's smallest raptor. Rapid direct flight low over moorland."},
+  {name:"Osprey",cat:"Raptors",min:"1/2000",soar:"1/1250",flap:"1/2000",wb:"Moderate",sz:"Large",notes:"Dramatic dives into water. Catch the splash at 1/2000s+."},
+  {name:"Peregrine Falcon",cat:"Raptors",min:"1/3200",soar:"1/2000",flap:"1/3200",wb:"Fast",sz:"Medium",notes:"World's fastest bird. Level flight 1/3200s min; stooping needs 1/4000s+."},
+  {name:"Red Kite",cat:"Raptors",min:"1/1250",soar:"1/1000",flap:"1/2000",wb:"Slow",sz:"Large",notes:"Distinctive forked tail. Often soars — drop to 1/1000s for gliding shots."},
+  {name:"Rough-legged Buzzard",cat:"Raptors",min:"1/1000",soar:"1/800",flap:"1/1600",wb:"Slow",sz:"Large",notes:"Rare winter visitor. Hovers like a large Kestrel over open country."},
+  {name:"Sparrowhawk",cat:"Raptors",min:"1/2000",soar:"1/1600",flap:"1/2500",wb:"Fast",sz:"Small–Med",notes:"Rapid wing flicks and agile turns. Expect blurred wingtips below 1/2000s."},
+  {name:"White-tailed Eagle",cat:"Raptors",min:"1/1000",soar:"1/800",flap:"1/1250",wb:"Very Slow",sz:"Huge",notes:"Massive 'barn door' wings. 1/800s can work when soaring on thermals."},
+  // Wildfowl
+  {name:"Barnacle Goose",cat:"Wildfowl",min:"1/1600",soar:"1/1250",flap:"1/2000",wb:"Moderate",sz:"Medium",notes:"Striking black-white-grey plumage. Winter flocks on coastal grasslands."},
+  {name:"Bewick's Swan",cat:"Wildfowl",min:"1/1250",soar:"1/1000",flap:"1/1600",wb:"Slow",sz:"Large",notes:"Smaller than Whooper. WWT Slimbridge is a reliable wintering site."},
+  {name:"Brent Goose",cat:"Wildfowl",min:"1/1600",soar:"1/1250",flap:"1/2000",wb:"Moderate",sz:"Medium",notes:"Small, fast goose. Coastal estuaries in winter; tight twisting flocks."},
+  {name:"Canada Goose",cat:"Wildfowl",min:"1/1250",soar:"1/1000",flap:"1/1600",wb:"Slow",sz:"Large",notes:"V-formations create great compositional opportunities."},
+  {name:"Common Crane",cat:"Wildfowl",min:"1/1000",soar:"1/800",flap:"1/1250",wb:"Slow",sz:"Huge",notes:"Increasingly regular in UK. Neck and legs outstretched — dramatic silhouette."},
+  {name:"Great White Egret",cat:"Wildfowl",min:"1/1000",soar:"1/800",flap:"1/1250",wb:"Slow",sz:"Large",notes:"Giant Little Egret with slower wingbeat. Expanding UK range."},
+  {name:"Greylag Goose",cat:"Wildfowl",min:"1/1250",soar:"1/1000",flap:"1/1600",wb:"Slow",sz:"Large",notes:"Big and slow — good beginner subject. Formations at golden hour."},
+  {name:"Grey Heron",cat:"Wildfowl",min:"1/1000",soar:"1/800",flap:"1/1250",wb:"Very Slow",sz:"Large",notes:"Slow, deliberate wingbeat, neck pulled back. One of the easiest large birds to freeze."},
+  {name:"Little Egret",cat:"Wildfowl",min:"1/1250",soar:"1/1000",flap:"1/1600",wb:"Moderate",sz:"Medium",notes:"Bright white — watch exposure in sunlight. Common around UK coasts and rivers."},
+  {name:"Mallard",cat:"Wildfowl",min:"1/1600",soar:"1/1250",flap:"1/2000",wb:"Moderate",sz:"Medium",notes:"Ideal practice subject. Very accessible from rivers and parks."},
+  {name:"Mute Swan",cat:"Wildfowl",min:"1/1250",soar:"1/1000",flap:"1/1600",wb:"Slow",sz:"Huge",notes:"Needs 1/1250s in active flight. Takeoff run is spectacular."},
+  {name:"Pink-footed Goose",cat:"Wildfowl",min:"1/1600",soar:"1/1250",flap:"1/2000",wb:"Moderate",sz:"Medium",notes:"Faster wingbeat than larger geese. Spectacular skeins over Norfolk in winter."},
+  {name:"Pintail",cat:"Wildfowl",min:"1/1600",soar:"1/1250",flap:"1/2000",wb:"Moderate",sz:"Medium",notes:"Elegant elongated tail makes a beautiful flight silhouette."},
+  {name:"Pochard",cat:"Wildfowl",min:"1/2000",soar:"1/1600",flap:"1/2000",wb:"Fast",sz:"Medium",notes:"Diving duck; fast wingbeat once airborne. Needs a running take-off."},
+  {name:"Shelduck",cat:"Wildfowl",min:"1/1250",soar:"1/1000",flap:"1/1600",wb:"Moderate",sz:"Large",notes:"Slower than small ducks. Striking pied plumage contrasts well."},
+  {name:"Shoveler",cat:"Wildfowl",min:"1/2000",soar:"1/1600",flap:"1/2000",wb:"Fast",sz:"Medium",notes:"Fast wingbeat for its size. Distinctive large bill."},
+  {name:"Spoonbill",cat:"Wildfowl",min:"1/1250",soar:"1/1000",flap:"1/1600",wb:"Moderate",sz:"Large",notes:"Unmistakable spatula bill. Flies with neck outstretched unlike herons."},
+  {name:"Teal",cat:"Wildfowl",min:"1/2000",soar:"1/1600",flap:"1/2500",wb:"Fast",sz:"Small",notes:"UK's smallest duck, very agile. Explosive takeoff from shallow water."},
+  {name:"Tufted Duck",cat:"Wildfowl",min:"1/2000",soar:"1/1600",flap:"1/2000",wb:"Fast",sz:"Small",notes:"Compact diving duck; fast wingbeat once airborne."},
+  {name:"Whooper Swan",cat:"Wildfowl",min:"1/1250",soar:"1/1000",flap:"1/1600",wb:"Slow",sz:"Huge",notes:"Wings make a whooping sound in flight. Winter visitor to Scotland and N England."},
+  {name:"Wigeon",cat:"Wildfowl",min:"1/2000",soar:"1/1600",flap:"1/2000",wb:"Fast",sz:"Medium",notes:"Fast and agile. Distinctive whistling call. Winter estuaries."},
+  // Waders
+  {name:"Avocet",cat:"Waders",min:"1/1600",soar:"1/1250",flap:"1/2000",wb:"Moderate",sz:"Medium",notes:"Elegant bird. Contrasty black and white — expose carefully in bright light."},
+  {name:"Bar-tailed Godwit",cat:"Waders",min:"1/1600",soar:"1/1250",flap:"1/2000",wb:"Moderate",sz:"Large",notes:"Larger wader with elegant long bill and direct flight."},
+  {name:"Black-tailed Godwit",cat:"Waders",min:"1/1600",soar:"1/1250",flap:"1/2000",wb:"Moderate",sz:"Large",notes:"Striking black and white tail in flight. Ouse Washes is a key site."},
+  {name:"Curlew",cat:"Waders",min:"1/1250",soar:"1/1000",flap:"1/1600",wb:"Slow–Mod",sz:"Large",notes:"One of the larger waders. Evocative bubbling call; good video subject too."},
+  {name:"Dunlin",cat:"Waders",min:"1/2500",soar:"1/2000",flap:"1/2500",wb:"Very Fast",sz:"Tiny",notes:"Winter murmurations are breathtaking. Very fast wingbeat — 1/2500s minimum."},
+  {name:"Golden Plover",cat:"Waders",min:"1/2000",soar:"1/1600",flap:"1/2000",wb:"Fast",sz:"Small",notes:"Swift, direct flight. Often in large flocks with Lapwing."},
+  {name:"Greenshank",cat:"Waders",min:"1/2000",soar:"1/1600",flap:"1/2000",wb:"Fast",sz:"Medium",notes:"Larger than Redshank. Pale, fast-flying wader on autumn estuaries."},
+  {name:"Grey Plover",cat:"Waders",min:"1/2000",soar:"1/1600",flap:"1/2000",wb:"Fast",sz:"Small",notes:"Winter visitor to coasts. Black axillaries visible in flight."},
+  {name:"Knot",cat:"Waders",min:"1/2000",soar:"1/1600",flap:"1/2500",wb:"Fast",sz:"Small",notes:"Huge estuary murmurations. Packs change direction instantly — very challenging."},
+  {name:"Lapwing",cat:"Waders",min:"1/1600",soar:"1/1250",flap:"1/2000",wb:"Erratic",sz:"Medium",notes:"Tumbling display flight is unique. Iridescent green in good light."},
+  {name:"Oystercatcher",cat:"Waders",min:"1/1600",soar:"1/1250",flap:"1/2000",wb:"Moderate",sz:"Medium",notes:"Direct, purposeful flight. Bold black and white — easy to expose correctly."},
+  {name:"Redshank",cat:"Waders",min:"1/2000",soar:"1/1600",flap:"1/2000",wb:"Fast",sz:"Small",notes:"Alert and skittish. Look for white trailing edge on wings."},
+  {name:"Sanderling",cat:"Waders",min:"1/2500",soar:"1/2000",flap:"1/2500",wb:"Very Fast",sz:"Tiny",notes:"One of the fastest small waders. Flashes white along the tide's edge."},
+  {name:"Snipe",cat:"Waders",min:"1/3200",soar:"1/2000",flap:"1/3200",wb:"Very Fast",sz:"Small",notes:"Explosive zigzagging escape flight. One of the hardest waders — burst mode essential."},
+  {name:"Turnstone",cat:"Waders",min:"1/2000",soar:"1/1600",flap:"1/2000",wb:"Fast",sz:"Small",notes:"Compact and fast. Bold tortoiseshell pattern in flight."},
+  {name:"Whimbrel",cat:"Waders",min:"1/1600",soar:"1/1250",flap:"1/2000",wb:"Moderate",sz:"Large",notes:"Smaller Curlew with faster wingbeat. Coastal passage migrant spring and autumn."},
+  {name:"Woodcock",cat:"Waders",min:"1/1600",soar:"1/1250",flap:"1/2000",wb:"Moderate",sz:"Medium",notes:"Roding display at dusk in spring is magical. Slow enough for 1/1600s in good light."},
+  // Seabirds
+  {name:"Arctic Skua",cat:"Seabirds",min:"1/2000",soar:"1/1600",flap:"1/2500",wb:"Fast",sz:"Medium",notes:"Agile aerial pirate. Chasing and harrying terns — fast and unpredictable."},
+  {name:"Arctic Tern",cat:"Seabirds",min:"1/2000",soar:"1/1600",flap:"1/2500",wb:"Fast",sz:"Small",notes:"Graceful but agile. Hover before diving. Fast wingbeat in active flight."},
+  {name:"Black-headed Gull",cat:"Seabirds",min:"1/2000",soar:"1/1600",flap:"1/2000",wb:"Fast",sz:"Small",notes:"Much faster than large gulls. Agile and buoyant. Very common inland."},
+  {name:"Common Tern",cat:"Seabirds",min:"1/2000",soar:"1/1600",flap:"1/2000",wb:"Fast",sz:"Small",notes:"Similar to Arctic. Hovering gives opportunity for slower shutter."},
+  {name:"Cormorant",cat:"Seabirds",min:"1/1250",soar:"1/1000",flap:"1/1600",wb:"Moderate",sz:"Large",notes:"Direct, purposeful flier. Low over water shots are dramatic."},
+  {name:"Fulmar",cat:"Seabirds",min:"1/1250",soar:"1/800",flap:"1/1600",wb:"Slow",sz:"Medium",notes:"Masters of cliff updrafts. Stiff-winged gliding allows slower speeds."},
+  {name:"Gannet",cat:"Seabirds",min:"1/2000",soar:"1/1600",flap:"1/2000",wb:"Moderate",sz:"Large",notes:"Spectacular plunge-diver. Catch the dive at 1/4000s. Bass Rock and Bempton colonies."},
+  {name:"Great Black-backed Gull",cat:"Seabirds",min:"1/1000",soar:"1/800",flap:"1/1600",wb:"Slow",sz:"Huge",notes:"Largest UK gull with slowest wingbeat. Dominant at cliff colonies."},
+  {name:"Great Skua (Bonxie)",cat:"Seabirds",min:"1/1600",soar:"1/1250",flap:"1/2000",wb:"Moderate",sz:"Large",notes:"Powerful pirate of the seas. Aerial chases of Gannets worth 1/2000s+."},
+  {name:"Guillemot",cat:"Seabirds",min:"1/2500",soar:"1/2000",flap:"1/2500",wb:"Very Fast",sz:"Small",notes:"Very fast wingbeat like Razorbill. Lands on sea rather than gliding."},
+  {name:"Herring Gull",cat:"Seabirds",min:"1/1250",soar:"1/800",flap:"1/1600",wb:"Slow–Mod",sz:"Large",notes:"Excellent soarer. Use slow speeds for static glides on cliff updrafts."},
+  {name:"Kittiwake",cat:"Seabirds",min:"1/1600",soar:"1/1250",flap:"1/2000",wb:"Moderate",sz:"Medium",notes:"Ink-dipped wingtips are striking. Cliff colonies in spring."},
+  {name:"Lesser Black-backed Gull",cat:"Seabirds",min:"1/1250",soar:"1/800",flap:"1/1600",wb:"Slow–Mod",sz:"Large",notes:"Dark grey-black wings are easier to expose than white."},
+  {name:"Little Tern",cat:"Seabirds",min:"1/2500",soar:"1/2000",flap:"1/2500",wb:"Very Fast",sz:"Tiny",notes:"UK's smallest tern. Rapid hovering and darting — needs 1/2500s minimum."},
+  {name:"Manx Shearwater",cat:"Seabirds",min:"1/1600",soar:"1/1250",flap:"1/2000",wb:"Moderate",sz:"Medium",notes:"Tilting banking low over sea shows dramatic dark/white contrast."},
+  {name:"Puffin",cat:"Seabirds",min:"1/2500",soar:"1/2000",flap:"1/2500",wb:"Very Fast",sz:"Small",notes:"Tiny wings beat furiously — one of the most demanding seabirds to freeze."},
+  {name:"Razorbill",cat:"Seabirds",min:"1/2500",soar:"1/2000",flap:"1/2500",wb:"Very Fast",sz:"Small",notes:"Tiny wings whirr at high speed. Straight, fast flight low over sea."},
+  {name:"Sandwich Tern",cat:"Seabirds",min:"1/1600",soar:"1/1250",flap:"1/2000",wb:"Moderate",sz:"Medium",notes:"Larger and heavier than Common Tern — slightly more forgiving."},
+  {name:"Shag",cat:"Seabirds",min:"1/1250",soar:"1/1000",flap:"1/1600",wb:"Moderate",sz:"Medium",notes:"Similar to Cormorant but smaller. Sea cliff nesting colonies."},
+  // Corvids
+  {name:"Carrion Crow",cat:"Corvids",min:"1/1600",soar:"1/1250",flap:"1/2000",wb:"Moderate",sz:"Medium",notes:"Steady, purposeful flier. Mobbing raptors creates dynamic shots."},
+  {name:"Chough",cat:"Corvids",min:"1/1600",soar:"1/1250",flap:"1/2000",wb:"Moderate",sz:"Medium",notes:"Acrobatic cliff specialist. Red bill and fingered wingtips. Restricted to W coasts."},
+  {name:"Jackdaw",cat:"Corvids",min:"1/2000",soar:"1/1600",flap:"1/2000",wb:"Fast",sz:"Small",notes:"Agile and playful, especially around cliff roosts and church towers."},
+  {name:"Jay",cat:"Corvids",min:"1/1600",soar:"1/1250",flap:"1/2000",wb:"Moderate",sz:"Medium",notes:"Bold pattern with blue wing flash. Woodland light adds to the challenge."},
+  {name:"Magpie",cat:"Corvids",min:"1/1600",soar:"1/1250",flap:"1/2000",wb:"Moderate",sz:"Medium",notes:"Long tail adds drama. Often cooperative near garden feeding stations."},
+  {name:"Raven",cat:"Corvids",min:"1/1250",soar:"1/1000",flap:"1/1600",wb:"Slow",sz:"Large",notes:"Acrobatic for its size; barrel rolls in display. Wedge-shaped tail is diagnostic."},
+  {name:"Rook",cat:"Corvids",min:"1/1600",soar:"1/1250",flap:"1/2000",wb:"Moderate",sz:"Medium",notes:"Rookeries in spring give great opportunities. Fingered wingtips visible in flight."},
+  // Garden & Woodland
+  {name:"Dipper",cat:"Garden & Woodland",min:"1/2000",soar:"1/1600",flap:"1/2500",wb:"Very Fast",sz:"Tiny",notes:"Whirring flight fast and low along rivers. Short bursts between boulders."},
+  {name:"Fieldfare",cat:"Garden & Woodland",min:"1/1600",soar:"1/1250",flap:"1/2000",wb:"Moderate",sz:"Medium",notes:"Winter thrush arriving in flocks. Chuckling call in flight."},
+  {name:"Great Spotted Woodpecker",cat:"Garden & Woodland",min:"1/2000",soar:"1/1600",flap:"1/2000",wb:"Undulating",sz:"Small",notes:"Undulating flight is tricky to track. Catch at the peak of each bound."},
+  {name:"Green Woodpecker",cat:"Garden & Woodland",min:"1/1600",soar:"1/1250",flap:"1/2000",wb:"Undulating",sz:"Medium",notes:"Larger than GS Woodpecker; slower bounding flight. Vivid green and red."},
+  {name:"Grey Wagtail",cat:"Garden & Woodland",min:"1/2000",soar:"1/1600",flap:"1/2000",wb:"Undulating",sz:"Tiny",notes:"Bounding flight along water. Long tail makes it elegant in the air."},
+  {name:"House Martin",cat:"Garden & Woodland",min:"1/2000",soar:"1/1600",flap:"1/2500",wb:"Fast",sz:"Tiny",notes:"Glides more than Swallow; catch glide phases at 1/2000s."},
+  {name:"Kingfisher",cat:"Garden & Woodland",min:"1/2500",soar:"1/2000",flap:"1/2500",wb:"Very Fast",sz:"Tiny",notes:"Arrow-fast low over water. Pre-focus on a known flight line for best results."},
+  {name:"Pheasant",cat:"Garden & Woodland",min:"1/1600",soar:"1/1250",flap:"1/2000",wb:"Moderate",sz:"Large",notes:"Explosive burst from cover. Glides after initial flapping — the glide is more manageable."},
+  {name:"Pied Wagtail",cat:"Garden & Woodland",min:"1/2000",soar:"1/1600",flap:"1/2000",wb:"Undulating",sz:"Tiny",notes:"Deeply undulating flight. Common and approachable along rooftops and car parks."},
+  {name:"Redwing",cat:"Garden & Woodland",min:"1/2000",soar:"1/1600",flap:"1/2000",wb:"Fast",sz:"Small",notes:"Smaller winter thrush. Fast direct flight; red flash visible under wing."},
+  {name:"Sand Martin",cat:"Garden & Woodland",min:"1/2000",soar:"1/1600",flap:"1/2500",wb:"Fast",sz:"Tiny",notes:"Fast and erratic over rivers. Sandy riverbank colonies give predictable lines."},
+  {name:"Starling",cat:"Garden & Woodland",min:"1/2000",soar:"1/1600",flap:"1/2000",wb:"Fast",sz:"Small",notes:"Murmuration shots are awe-inspiring. Iridescent plumage in good light."},
+  {name:"Swallow",cat:"Garden & Woodland",min:"1/2500",soar:"1/2000",flap:"1/2500",wb:"Fast",sz:"Tiny",notes:"Agile and unpredictable. Approaching nest holes predictable — pre-focus and wait."},
+  {name:"Swift",cat:"Garden & Woodland",min:"1/3200",soar:"1/2000",flap:"1/3200",wb:"Very Fast",sz:"Small",notes:"The supreme aerial challenge. 1/3200s min; 1/4000s+ preferred for frozen wings."},
+  {name:"Waxwing",cat:"Garden & Woodland",min:"1/2000",soar:"1/1600",flap:"1/2000",wb:"Fast",sz:"Small",notes:"Irruptive winter visitor. Starling-like direct flight between berry bushes."},
+  {name:"Woodpigeon",cat:"Garden & Woodland",min:"1/1600",soar:"1/1250",flap:"1/2000",wb:"Moderate",sz:"Medium",notes:"Very common practice subject. Noisy takeoff gives a little warning."},
+  // Tits & Small Garden
+  {name:"Blackbird",cat:"Tits & Small Garden",min:"1/2000",soar:"1/1600",flap:"1/2000",wb:"Moderate",sz:"Medium",notes:"Low gliding runs between cover. One of the more manageable garden birds in flight."},
+  {name:"Blackcap",cat:"Tits & Small Garden",min:"1/2500",soar:"1/2000",flap:"1/2500",wb:"Very Fast",sz:"Tiny",notes:"Fast and skulking. Winter visitors increasingly come to garden feeders in S England."},
+  {name:"Blue Tit",cat:"Tits & Small Garden",min:"1/2000",soar:"1/1600",flap:"1/2500",wb:"Very Fast",sz:"Tiny",notes:"Tiny and hyperactive. Best caught approaching a nest box or feeder at a known spot."},
+  {name:"Brambling",cat:"Tits & Small Garden",min:"1/2000",soar:"1/1600",flap:"1/2000",wb:"Fast",sz:"Small",notes:"Winter visitor, often with Chaffinch flocks. Orange shoulder patch distinctive in flight."},
+  {name:"Bullfinch",cat:"Tits & Small Garden",min:"1/2000",soar:"1/1600",flap:"1/2000",wb:"Fast",sz:"Small",notes:"White rump is a flash of light in flight. Short flights in dense hedgerows and orchards."},
+  {name:"Chaffinch",cat:"Tits & Small Garden",min:"1/2000",soar:"1/1600",flap:"1/2000",wb:"Fast",sz:"Small",notes:"Undulating direct flight. White wing bars flash beautifully in flight."},
+  {name:"Chiffchaff",cat:"Tits & Small Garden",min:"1/2500",soar:"1/2000",flap:"1/2500",wb:"Very Fast",sz:"Tiny",notes:"One of the smallest warblers. Flitting, erratic flight through foliage."},
+  {name:"Coal Tit",cat:"Tits & Small Garden",min:"1/2000",soar:"1/1600",flap:"1/2500",wb:"Very Fast",sz:"Tiny",notes:"Smallest common tit. Lightning fast between conifer cover and feeders."},
+  {name:"Dunnock",cat:"Tits & Small Garden",min:"1/2000",soar:"1/1600",flap:"1/2000",wb:"Fast",sz:"Tiny",notes:"Low, flitting flight close to cover. Often creeps rather than flies."},
+  {name:"Goldfinch",cat:"Tits & Small Garden",min:"1/2000",soar:"1/1600",flap:"1/2500",wb:"Very Fast",sz:"Tiny",notes:"Bouncy undulating flight. Gold wing bar spectacular in flight. Nyjer feeders give predictable approach."},
+  {name:"Great Tit",cat:"Tits & Small Garden",min:"1/2000",soar:"1/1600",flap:"1/2500",wb:"Very Fast",sz:"Tiny",notes:"Slightly larger than Blue Tit. Approaching a feeder gives predictable shots."},
+  {name:"Greenfinch",cat:"Tits & Small Garden",min:"1/2000",soar:"1/1600",flap:"1/2000",wb:"Fast",sz:"Small",notes:"Larger and slower than Goldfinch. Green and yellow wing flashes. Garden feeders."},
+  {name:"House Sparrow",cat:"Tits & Small Garden",min:"1/2000",soar:"1/1600",flap:"1/2000",wb:"Fast",sz:"Small",notes:"Compact and fast. Approaches to garden feeders give repeatable shots."},
+  {name:"Lesser Redpoll",cat:"Tits & Small Garden",min:"1/2500",soar:"1/2000",flap:"1/2500",wb:"Very Fast",sz:"Tiny",notes:"Very small and fast. Acrobatic in birch and alder with Siskin."},
+  {name:"Linnet",cat:"Tits & Small Garden",min:"1/2000",soar:"1/1600",flap:"1/2500",wb:"Very Fast",sz:"Tiny",notes:"Bouncy undulating flight in loose flocks. Farmland and scrubby areas."},
+  {name:"Long-tailed Tit",cat:"Tits & Small Garden",min:"1/2500",soar:"1/2000",flap:"1/2500",wb:"Very Fast",sz:"Tiny",notes:"Tiny body, long tail, weak fluttery flight. Travels in loose family parties along hedgerows."},
+  {name:"Marsh Tit",cat:"Tits & Small Garden",min:"1/2000",soar:"1/1600",flap:"1/2500",wb:"Very Fast",sz:"Tiny",notes:"Direct short flights between woodland shrubs. Similar in flight to Willow Tit."},
+  {name:"Mistle Thrush",cat:"Tits & Small Garden",min:"1/1600",soar:"1/1250",flap:"1/2000",wb:"Moderate",sz:"Medium",notes:"Largest thrush; slightly slower than Song Thrush. Bold and upright in flight."},
+  {name:"Nuthatch",cat:"Tits & Small Garden",min:"1/2000",soar:"1/1600",flap:"1/2000",wb:"Fast",sz:"Small",notes:"Short, direct undulating flights in woodland. Blue-grey and orange — beautiful subject."},
+  {name:"Reed Bunting",cat:"Tits & Small Garden",min:"1/2000",soar:"1/1600",flap:"1/2000",wb:"Fast",sz:"Small",notes:"Low direct flight over wetland vegetation. White outer tail feathers visible."},
+  {name:"Robin",cat:"Tits & Small Garden",min:"1/2000",soar:"1/1600",flap:"1/2000",wb:"Fast",sz:"Tiny",notes:"Short, fast flights between low perches. Approaches garden feeders repeatedly — good for practice."},
+  {name:"Siskin",cat:"Tits & Small Garden",min:"1/2500",soar:"1/2000",flap:"1/2500",wb:"Very Fast",sz:"Tiny",notes:"Very small and fast. Acrobatic feeder; alder and birch catkins in winter."},
+  {name:"Song Thrush",cat:"Tits & Small Garden",min:"1/2000",soar:"1/1600",flap:"1/2000",wb:"Moderate",sz:"Medium",notes:"Direct flight between cover. Spotted breast catches light well in flight."},
+  {name:"Tree Sparrow",cat:"Tits & Small Garden",min:"1/2000",soar:"1/1600",flap:"1/2000",wb:"Fast",sz:"Small",notes:"Faster than it looks. Rural farmland specialist; nest boxes attract them."},
+  {name:"Treecreeper",cat:"Tits & Small Garden",min:"1/2000",soar:"1/1600",flap:"1/2000",wb:"Fast",sz:"Tiny",notes:"Short flights between tree bases. Undulating and quite fast for its size."},
+  {name:"Wren",cat:"Tits & Small Garden",min:"1/2500",soar:"1/2000",flap:"1/2500",wb:"Very Fast",sz:"Tiny",notes:"Tiny, round-winged and very fast. Short bursts low through cover. Very challenging."},
+  {name:"Yellowhammer",cat:"Tits & Small Garden",min:"1/2000",soar:"1/1600",flap:"1/2000",wb:"Fast",sz:"Small",notes:"Undulating flight along hedgerow tops. White outer tail feathers show in flight."},
+  // Warblers & Migrants
+  {name:"Blackcap",cat:"Warblers & Migrants",min:"1/2500",soar:"1/2000",flap:"1/2500",wb:"Very Fast",sz:"Tiny",notes:"Fast and skulking. Winter visitors increasingly come to garden feeders in S England."},
+  {name:"Chiffchaff",cat:"Warblers & Migrants",min:"1/2500",soar:"1/2000",flap:"1/2500",wb:"Very Fast",sz:"Tiny",notes:"One of the smallest warblers. Flitting, erratic flight through foliage."},
+  {name:"Grasshopper Warbler",cat:"Warblers & Migrants",min:"1/2500",soar:"1/2000",flap:"1/2500",wb:"Very Fast",sz:"Tiny",notes:"Mostly crawls through vegetation. Brief low flights at dusk are your best chance."},
+  {name:"Pied Flycatcher",cat:"Warblers & Migrants",min:"1/2000",soar:"1/1600",flap:"1/2500",wb:"Fast",sz:"Small",notes:"Bold black and white. Oak woodland in Wales and W England."},
+  {name:"Redstart",cat:"Warblers & Migrants",min:"1/2500",soar:"1/2000",flap:"1/2500",wb:"Very Fast",sz:"Tiny",notes:"Flickering, fast flights between woodland perches. Rusty tail obvious in flight."},
+  {name:"Reed Warbler",cat:"Warblers & Migrants",min:"1/2500",soar:"1/2000",flap:"1/2500",wb:"Very Fast",sz:"Tiny",notes:"Very fast short flights. Rarely ventures far from reeds."},
+  {name:"Sedge Warbler",cat:"Warblers & Migrants",min:"1/2500",soar:"1/2000",flap:"1/2500",wb:"Very Fast",sz:"Tiny",notes:"Low, fast flights over reeds. Song flight is more exposable but brief."},
+  {name:"Spotted Flycatcher",cat:"Warblers & Migrants",min:"1/2000",soar:"1/1600",flap:"1/2500",wb:"Fast",sz:"Small",notes:"Sallies out to catch insects then returns to same perch. Predictable flight lines."},
+  {name:"Stonechat",cat:"Warblers & Migrants",min:"1/2000",soar:"1/1600",flap:"1/2000",wb:"Fast",sz:"Small",notes:"Short hovering flights and dashes from gorse tops. Coastal heathland."},
+  {name:"Wheatear",cat:"Warblers & Migrants",min:"1/2000",soar:"1/1600",flap:"1/2000",wb:"Fast",sz:"Small",notes:"White rump flashes in flight. Short dipping flights low over open ground."},
+  {name:"Whitethroat",cat:"Warblers & Migrants",min:"1/2500",soar:"1/2000",flap:"1/2500",wb:"Very Fast",sz:"Tiny",notes:"Bouncy song flight is your best opportunity. Hedgerows and scrub."},
+  {name:"Willow Warbler",cat:"Warblers & Migrants",min:"1/2500",soar:"1/2000",flap:"1/2500",wb:"Very Fast",sz:"Tiny",notes:"Nearly identical to Chiffchaff in flight. Low, undulating through scrubby vegetation."},
+];
+
+// Sort alphabetically
+BIRDS.sort((a,b) => a.name.localeCompare(b.name));
+
+const CATS = ["All","Owls","Raptors","Wildfowl","Waders","Seabirds","Corvids","Garden & Woodland","Tits & Small Garden","Warblers & Migrants"];
+
+const COLORS = {
+  achievable: {bg:"#1a3a0c", text:"#80cc3a"},
+  moderate:   {bg:"#3a2e0a", text:"#d4a020"},
+  demanding:  {bg:"#3a1a08", text:"#d46020"},
+  challenging:{bg:"#38101a", text:"#d42848"},
+};
+
+function speedColor(s) {
+  const n = parseInt(s.replace("1/",""));
+  if (n <= 1000) return COLORS.achievable;
+  if (n <= 1600) return COLORS.moderate;
+  if (n <= 2500) return COLORS.demanding;
+  return COLORS.challenging;
+}
+
+// State
+let state = { search:"", cat:"All", selected:null, tc:false };
+
+function toggleTC() {
+  state.tc = !state.tc;
+  const btn  = document.getElementById('tc-btn');
+  const note = document.getElementById('tc-note');
+  btn.textContent = state.tc ? "1.4× TC ON ✓" : "1.4× TC OFF";
+  btn.className   = state.tc ? "on" : "";
+  note.className  = state.tc ? "show" : "";
+  renderDetail();
+  renderList();
+}
+
+function onSearch(val) {
+  state.search = val;
+  state.selected = null;
+  // Dim all pills when searching
+  document.querySelectorAll('.pill').forEach(p => {
+    p.classList.toggle('active', !val && p.dataset.cat === state.cat);
+  });
+  renderDetail();
+  renderList();
+}
+
+function setCat(cat) {
+  state.cat = cat;
+  state.search = "";
+  state.selected = null;
+  document.getElementById('search').value = "";
+  document.querySelectorAll('.pill').forEach(p =>
+    p.classList.toggle('active', p.dataset.cat === cat));
+  renderDetail();
+  renderList();
+}
+
+function selectBird(name) {
+  state.selected = (state.selected === name) ? null : name;
+  renderDetail();
+  renderList();
+}
+
+function filtered() {
+  if (state.search.trim())
+    return BIRDS.filter(b => b.name.toLowerCase().includes(state.search.toLowerCase()));
+  return state.cat === "All" ? BIRDS : BIRDS.filter(b => b.cat === state.cat);
+}
+
+function renderPills() {
+  const el = document.getElementById('pills');
+  el.innerHTML = CATS.map(cat =>
+    `<button class="pill${cat===state.cat?' active':''}" data-cat="${cat}" onclick="setCat('${cat}')">${cat}</button>`
+  ).join('');
+}
+
+function renderDetail() {
+  const el = document.getElementById('detail');
+  if (!state.selected) { el.className=''; el.innerHTML=''; return; }
+  const b = BIRDS.find(x => x.name === state.selected);
+  if (!b) { el.className=''; el.innerHTML=''; return; }
+  const col = speedColor(b.min);
+  const tc  = state.tc ? '*' : '';
+  el.className = 'show';
+  el.style.background = '#101e11';
+  el.style.border = `1px solid ${col.text}40`;
+  el.innerHTML = `
+    <div id="detail-header">
+      <div>
+        <div id="detail-name">${b.name}</div>
+        <div id="detail-meta">${b.cat} · ${b.sz} · ${b.wb} wingbeat</div>
+      </div>
+      <button id="detail-close" onclick="selectBird('${b.name}')">✕</button>
+    </div>
+    <div id="detail-speeds">
+      ${[['Min Speed',b.min,true],['Soaring',b.soar,false],['Flapping',b.flap,false]].map(([label,val,hi])=>{
+        const c = speedColor(val);
+        return `<div class="speed-box${hi?' hi':''}" style="background:${c.bg};${hi?`border-color:${c.text}50`:''}">
+          <div class="speed-label" style="color:${c.text}90">${label}</div>
+          <div class="speed-val" style="color:${c.text}">${val}${tc}</div>
+        </div>`;
+      }).join('')}
+    </div>
+    <div id="detail-notes">💡 ${b.notes}</div>
+    ${state.tc ? `<div style="font-size:9px;color:#b08828;margin-top:5px">* Raise ISO ~1 full stop with 1.4× TC fitted.</div>` : ''}
+  `;
+}
+
+function renderList() {
+  const list = document.getElementById('bird-list');
+  const none = document.getElementById('no-results');
+  const birds = filtered();
+  if (!birds.length) {
+    list.innerHTML = '';
+    none.style.display = 'block';
+    none.textContent = `No species found for "${state.search}"`;
+    return;
+  }
+  none.style.display = 'none';
+  const tc = state.tc ? '*' : '';
+  list.innerHTML = birds.map(b => {
+    const col = speedColor(b.min);
+    const sel = state.selected === b.name;
+    return `<div class="bird-row${sel?' selected':''}" onclick="selectBird('${b.name.replace(/'/g,"\\'")}')">
+      <div class="bird-left">
+        <div class="bird-dot" style="background:${col.text}"></div>
+        <div>
+          <div class="bird-name">${b.name}</div>
+          <div class="bird-sub">${b.sz} · ${b.wb}</div>
+        </div>
+      </div>
+      <div class="bird-speed" style="background:${col.bg};color:${col.text}">${b.min}${tc}</div>
+    </div>`;
+  }).join('');
+}
+
+// Init
+renderPills();
+renderDetail();
+renderList();
+</script>
+</body>
+</html>
